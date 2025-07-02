@@ -3,67 +3,276 @@ syntax = "proto3";
 package user.v1;
 
 import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/field_mask.proto";
 
+// Core User entity
 message User {
-  string id = 1;                                // Cognito UserSub UUID
+  string id = 1;                                    // Cognito UserSub UUID
   string email = 2;
   string username = 3;
   string avatar_url = 4;
-  repeated string roles = 5;                    // From Cognito groups or mapped locally
-  bool is_banned = 6;
-  google.protobuf.Timestamp created_at = 7;
-  google.protobuf.Timestamp last_login = 8;
-}
-// Service for interacting with users
-service UserService {
-  rpc GetUser(GetUserRequest) returns (GetUserResponse);
-  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
-  rpc BanUser(BanUserRequest) returns (BanUserResponse);
-  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
-  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
+  repeated string roles = 5;                        // From Cognito groups or mapped locally
+  UserStatus status = 6;
+  UserPreferences preferences = 7;
+  UserStats stats = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  google.protobuf.Timestamp last_login = 11;
+  string region = 12;                               // For server selection/latency optimization
+  string locale = 13;                               // i18n support
+  int32 version = 14;                               // For optimistic locking
 }
 
+// User status enum for better state management
+enum UserStatus {
+  USER_STATUS_UNSPECIFIED = 0;
+  USER_STATUS_ACTIVE = 1;
+  USER_STATUS_INACTIVE = 2;
+  USER_STATUS_SUSPENDED = 3;
+  USER_STATUS_BANNED = 4;
+  USER_STATUS_PENDING_VERIFICATION = 5;
+}
+
+// User preferences for game settings
+message UserPreferences {
+  bool email_notifications = 1;
+  bool push_notifications = 2;
+  string timezone = 3;
+  string language = 4;
+  bool public_profile = 5;
+  bool allow_friend_requests = 6;
+  map<string, string> game_settings = 7;            // Flexible key-value for game-specific settings
+}
+
+// User statistics for analytics and game features
+message UserStats {
+  int64 total_playtime_seconds = 1;
+  int32 login_streak = 2;
+  google.protobuf.Timestamp last_streak_date = 3;
+  int32 total_logins = 4;
+  string preferred_server = 5;
+}
+
+// Moderation-related messages
+message UserModeration {
+  string user_id = 1;
+  repeated ModerationAction actions = 2;
+}
+
+message ModerationAction {
+  string id = 1;
+  ModerationActionType type = 2;
+  string reason = 3;
+  string moderator_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp expires_at = 6;         // For temporary bans/suspensions
+  bool is_active = 7;
+}
+
+enum ModerationActionType {
+  MODERATION_ACTION_TYPE_UNSPECIFIED = 0;
+  MODERATION_ACTION_TYPE_WARNING = 1;
+  MODERATION_ACTION_TYPE_MUTE = 2;
+  MODERATION_ACTION_TYPE_SUSPENSION = 3;
+  MODERATION_ACTION_TYPE_BAN = 4;
+}
+
+// Enhanced service definition
+service UserService {
+  // Core CRUD operations
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
+  rpc GetUserByEmail(GetUserByEmailRequest) returns (GetUserByEmailResponse);
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
+
+  // Authentication & Authorization
+  rpc ValidateUser(ValidateUserRequest) returns (ValidateUserResponse);
+  rpc RefreshUserSession(RefreshUserSessionRequest) returns (RefreshUserSessionResponse);
+  rpc UpdateLastActivity(UpdateLastActivityRequest) returns (UpdateLastActivityResponse);
+
+  // Moderation
+  rpc ModerateUser(ModerateUserRequest) returns (ModerateUserResponse);
+  rpc GetUserModerationHistory(GetUserModerationHistoryRequest) returns (GetUserModerationHistoryResponse);
+  rpc RemoveModerationAction(RemoveModerationActionRequest) returns (RemoveModerationActionResponse);
+
+  // Bulk operations for admin tools
+  rpc BatchGetUsers(BatchGetUsersRequest) returns (BatchGetUsersResponse);
+  rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
+}
+
+// Request/Response messages
 message GetUserRequest {
   string id = 1;
+  google.protobuf.FieldMask field_mask = 2;        // For partial responses
 }
 
 message GetUserResponse {
   User user = 1;
 }
 
+message GetUserByUsernameRequest {
+  string username = 1;
+  google.protobuf.FieldMask field_mask = 2;
+}
+
+message GetUserByUsernameResponse {
+  User user = 1;
+}
+
+message GetUserByEmailRequest {
+  string email = 1;
+  google.protobuf.FieldMask field_mask = 2;
+}
+
+message GetUserByEmailResponse {
+  User user = 1;
+}
+
 message ListUsersRequest {
   int32 page = 1;
   int32 page_size = 2;
+  string filter = 3;                                // SQL-like filter string
+  string order_by = 4;                              // Sorting specification
+  google.protobuf.FieldMask field_mask = 5;
 }
 
 message ListUsersResponse {
   repeated User users = 1;
   int32 total_count = 2;
-}
-
-message BanUserRequest {
-  string id = 1;
-  string reason = 2;
-}
-
-message BanUserResponse {
-  bool success = 1;
+  string next_page_token = 3;                       // For cursor-based pagination
 }
 
 message CreateUserRequest {
   string email = 1;
   string username = 2;
-  string password = 3; // Cognito will hash this internally
+  string password = 3;
+  string display_name = 4;
+  string region = 5;
+  string locale = 6;
+  UserPreferences preferences = 7;
 }
 
 message CreateUserResponse {
-  string user_id = 1; // Cognito UUID
+  string user_id = 1;
+  User user = 2;                                    // Return full user object
+}
+
+message UpdateUserRequest {
+  string id = 1;
+  User user = 2;
+  google.protobuf.FieldMask update_mask = 3;       // Specify which fields to update
+  int32 version = 4;                               // For optimistic locking
+}
+
+message UpdateUserResponse {
+  User user = 1;
 }
 
 message DeleteUserRequest {
-  string id = 1; // Cognito UserSub
+  string id = 1;
+  string reason = 2;                               // Audit trail
+  bool hard_delete = 3;                            // Soft vs hard delete
 }
 
 message DeleteUserResponse {
   bool success = 1;
+}
+
+// Authentication messages
+message ValidateUserRequest {
+  string token = 1;                                // JWT or session token
+  repeated string required_roles = 2;             // Check specific permissions
+}
+
+message ValidateUserResponse {
+  bool is_valid = 1;
+  User user = 2;
+  repeated string granted_roles = 3;
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+message RefreshUserSessionRequest {
+  string refresh_token = 1;
+  string user_id = 2;
+}
+
+message RefreshUserSessionResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message UpdateLastActivityRequest {
+  string user_id = 1;
+  string activity_type = 2;                       // login, game_action, etc.
+  map<string, string> metadata = 3;              // Additional context
+}
+
+message UpdateLastActivityResponse {
+  bool success = 1;
+}
+
+// Moderation messages
+message ModerateUserRequest {
+  string user_id = 1;
+  ModerationActionType action_type = 2;
+  string reason = 3;
+  string moderator_id = 4;
+  google.protobuf.Duration duration = 5;          // For temporary actions
+  map<string, string> metadata = 6;              // Additional context
+}
+
+message ModerateUserResponse {
+  bool success = 1;
+  string action_id = 2;
+}
+
+message GetUserModerationHistoryRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message GetUserModerationHistoryResponse {
+  repeated ModerationAction actions = 1;
+  int32 total_count = 2;
+}
+
+message RemoveModerationActionRequest {
+  string action_id = 1;
+  string moderator_id = 2;
+  string reason = 3;
+}
+
+message RemoveModerationActionResponse {
+  bool success = 1;
+}
+
+// Batch operations
+message BatchGetUsersRequest {
+  repeated string user_ids = 1;
+  google.protobuf.FieldMask field_mask = 2;
+}
+
+message BatchGetUsersResponse {
+  repeated User users = 1;
+  repeated string not_found_ids = 2;              // IDs that weren't found
+}
+
+message SearchUsersRequest {
+  string query = 1;                               // Search term
+  repeated string search_fields = 2;              // Fields to search in
+  int32 page = 3;
+  int32 page_size = 4;
+  google.protobuf.FieldMask field_mask = 5;
+}
+
+message SearchUsersResponse {
+  repeated User users = 1;
+  int32 total_count = 2;
+  string next_page_token = 3;
 }
