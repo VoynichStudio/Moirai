@@ -48,35 +48,107 @@
 Channel	proto/chat/v1/chat.proto	/^message Channel {$/;"	m	package:chat.v1
 ChatService	proto/chat/v1/chat.proto	/^service ChatService {$/;"	s	package:chat.v1
 Contributing	README.md	/^## Contributing$/;"	s	chapter:Thomas - gRPC Protobuf Definitions
+DeleteMessage	proto/chat/v1/chat.proto	/^  rpc DeleteMessage(DeleteMessageRequest) returns (DeleteMessageResponse);$/;"	r	service:chat.v1.ChatService	typeref:typename:DeleteMessageResponse
+DeleteMessageRequest	proto/chat/v1/chat.proto	/^message DeleteMessageRequest {$/;"	m	package:chat.v1
+DeleteMessageResponse	proto/chat/v1/chat.proto	/^message DeleteMessageResponse {$/;"	m	package:chat.v1
 Directory Structure	README.md	/^## Directory Structure$/;"	s	chapter:Thomas - gRPC Protobuf Definitions
+EVENT_TYPE_DELETE_MESSAGE	proto/chat/v1/chat.proto	/^    EVENT_TYPE_DELETE_MESSAGE = 3;$/;"	e	enum:chat.v1.MessageEvent.EventType
+EVENT_TYPE_NEW_MESSAGE	proto/chat/v1/chat.proto	/^    EVENT_TYPE_NEW_MESSAGE = 1;$/;"	e	enum:chat.v1.MessageEvent.EventType
+EVENT_TYPE_UNSPECIFIED	proto/chat/v1/chat.proto	/^    EVENT_TYPE_UNSPECIFIED = 0;$/;"	e	enum:chat.v1.MessageEvent.EventType
+EVENT_TYPE_UPDATE_MESSAGE	proto/chat/v1/chat.proto	/^    EVENT_TYPE_UPDATE_MESSAGE = 2;$/;"	e	enum:chat.v1.MessageEvent.EventType
+EVENT_TYPE_USER_JOINED	proto/chat/v1/chat.proto	/^    EVENT_TYPE_USER_JOINED = 4;$/;"	e	enum:chat.v1.MessageEvent.EventType
+EVENT_TYPE_USER_LEFT	proto/chat/v1/chat.proto	/^    EVENT_TYPE_USER_LEFT = 5;$/;"	e	enum:chat.v1.MessageEvent.EventType
+EVENT_TYPE_USER_TYPING	proto/chat/v1/chat.proto	/^    EVENT_TYPE_USER_TYPING = 6;$/;"	e	enum:chat.v1.MessageEvent.EventType
+EventType	proto/chat/v1/chat.proto	/^  enum EventType {$/;"	g	message:chat.v1.MessageEvent
 Features	README.md	/^## Features$/;"	s	chapter:Thomas - gRPC Protobuf Definitions
 Generating Code	README.md	/^## Generating Code$/;"	s	chapter:Thomas - gRPC Protobuf Definitions
+GetChannel	proto/chat/v1/chat.proto	/^  rpc GetChannel(GetChannelRequest) returns (GetChannelResponse);$/;"	r	service:chat.v1.ChatService	typeref:typename:GetChannelResponse
+GetChannelRequest	proto/chat/v1/chat.proto	/^message GetChannelRequest {$/;"	m	package:chat.v1
+GetChannelResponse	proto/chat/v1/chat.proto	/^message GetChannelResponse {$/;"	m	package:chat.v1
+GetMessages	proto/chat/v1/chat.proto	/^  rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);$/;"	r	service:chat.v1.ChatService	typeref:typename:GetMessagesResponse
+GetMessagesRequest	proto/chat/v1/chat.proto	/^message GetMessagesRequest {$/;"	m	package:chat.v1
+GetMessagesResponse	proto/chat/v1/chat.proto	/^message GetMessagesResponse {$/;"	m	package:chat.v1
 Installation	README.md	/^## Installation$/;"	s	chapter:Thomas - gRPC Protobuf Definitions
-JoinChannel	proto/chat/v1/chat.proto	/^  rpc JoinChannel (JoinChannelRequest) returns (stream JoinChannelResponse);$/;"	r	service:chat.v1.ChatService	typeref:typename:streamJoinChannelResponse
+JoinChannel	proto/chat/v1/chat.proto	/^  rpc JoinChannel(JoinChannelRequest) returns (stream JoinChannelResponse);$/;"	r	service:chat.v1.ChatService	typeref:typename:streamJoinChannelResponse
 JoinChannelRequest	proto/chat/v1/chat.proto	/^message JoinChannelRequest {$/;"	m	package:chat.v1
 JoinChannelResponse	proto/chat/v1/chat.proto	/^message JoinChannelResponse {$/;"	m	package:chat.v1
 License	README.md	/^## License$/;"	s	chapter:Thomas - gRPC Protobuf Definitions
 Message	proto/chat/v1/chat.proto	/^message Message {$/;"	m	package:chat.v1
+MessageEvent	proto/chat/v1/chat.proto	/^message MessageEvent {$/;"	m	package:chat.v1
 Prerequisites	README.md	/^### Prerequisites$/;"	S	section:Thomas - gRPC Protobuf Definitions""Installation
-SendMessage	proto/chat/v1/chat.proto	/^  rpc SendMessage (SendMessageRequest) returns (SendMessageResponse);$/;"	r	service:chat.v1.ChatService	typeref:typename:SendMessageResponse
+SendMessage	proto/chat/v1/chat.proto	/^  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);$/;"	r	service:chat.v1.ChatService	typeref:typename:SendMessageResponse
 SendMessageRequest	proto/chat/v1/chat.proto	/^message SendMessageRequest {$/;"	m	package:chat.v1
 SendMessageResponse	proto/chat/v1/chat.proto	/^message SendMessageResponse {$/;"	m	package:chat.v1
 Setup	README.md	/^### Setup$/;"	S	section:Thomas - gRPC Protobuf Definitions""Installation
 Thomas - gRPC Protobuf Definitions	README.md	/^# Thomas - gRPC Protobuf Definitions$/;"	c
+UpdateMessage	proto/chat/v1/chat.proto	/^  rpc UpdateMessage(UpdateMessageRequest) returns (UpdateMessageResponse);$/;"	r	service:chat.v1.ChatService	typeref:typename:UpdateMessageResponse
+UpdateMessageRequest	proto/chat/v1/chat.proto	/^message UpdateMessageRequest {$/;"	m	package:chat.v1
+UpdateMessageResponse	proto/chat/v1/chat.proto	/^message UpdateMessageResponse {$/;"	m	package:chat.v1
+UpdatePresence	proto/chat/v1/chat.proto	/^  rpc UpdatePresence(UpdatePresenceRequest) returns (UpdatePresenceResponse);$/;"	r	service:chat.v1.ChatService	typeref:typename:UpdatePresenceResponse
+UpdatePresenceRequest	proto/chat/v1/chat.proto	/^message UpdatePresenceRequest {$/;"	m	package:chat.v1
+UpdatePresenceResponse	proto/chat/v1/chat.proto	/^message UpdatePresenceResponse {$/;"	m	package:chat.v1
 User	proto/chat/v1/chat.proto	/^message User {$/;"	m	package:chat.v1
+UserPresence	proto/chat/v1/chat.proto	/^message UserPresence {$/;"	m	package:chat.v1
+after_id	proto/chat/v1/chat.proto	/^  string after_id = 4;   \/\/ For pagination$/;"	f	message:chat.v1.GetMessagesRequest	typeref:typename:string
+before_id	proto/chat/v1/chat.proto	/^  string before_id = 3;  \/\/ For pagination$/;"	f	message:chat.v1.GetMessagesRequest	typeref:typename:string
+channel	proto/chat/v1/chat.proto	/^  Channel channel = 1;$/;"	f	message:chat.v1.GetChannelResponse	typeref:typename:Channel
+channel_id	proto/chat/v1/chat.proto	/^  string channel_id = 1;$/;"	f	message:chat.v1.GetChannelRequest	typeref:typename:string
+channel_id	proto/chat/v1/chat.proto	/^  string channel_id = 1;$/;"	f	message:chat.v1.GetMessagesRequest	typeref:typename:string
+channel_id	proto/chat/v1/chat.proto	/^  string channel_id = 1;$/;"	f	message:chat.v1.JoinChannelRequest	typeref:typename:string
+channel_id	proto/chat/v1/chat.proto	/^  string channel_id = 1;$/;"	f	message:chat.v1.JoinChannelResponse	typeref:typename:string
+channel_id	proto/chat/v1/chat.proto	/^  string channel_id = 1;$/;"	f	message:chat.v1.SendMessageRequest	typeref:typename:string
+channel_id	proto/chat/v1/chat.proto	/^  string channel_id = 2;$/;"	f	message:chat.v1.DeleteMessageRequest	typeref:typename:string
+channel_id	proto/chat/v1/chat.proto	/^  string channel_id = 2;$/;"	f	message:chat.v1.UpdateMessageRequest	typeref:typename:string
 channel_id	proto/chat/v1/chat.proto	/^  string channel_id = 3;$/;"	f	message:chat.v1.Message	typeref:typename:string
-channel_to_join	proto/chat/v1/chat.proto	/^  Channel channel_to_join = 1;$/;"	f	message:chat.v1.JoinChannelRequest	typeref:typename:Channel
 chat.v1	proto/chat/v1/chat.proto	/^package chat.v1;$/;"	p
+client_info	proto/chat/v1/chat.proto	/^  string client_info = 3;$/;"	f	message:chat.v1.UpdatePresenceRequest	typeref:typename:string
+client_info	proto/chat/v1/chat.proto	/^  string client_info = 4;$/;"	f	message:chat.v1.UserPresence	typeref:typename:string
+content	proto/chat/v1/chat.proto	/^  string content = 2;  \/\/ Renamed from "message" for clarity$/;"	f	message:chat.v1.Message	typeref:typename:string
+content	proto/chat/v1/chat.proto	/^  string content = 2;$/;"	f	message:chat.v1.SendMessageRequest	typeref:typename:string
+content	proto/chat/v1/chat.proto	/^  string content = 3;$/;"	f	message:chat.v1.UpdateMessageRequest	typeref:typename:string
+error_message	proto/chat/v1/chat.proto	/^  string error_message = 2;$/;"	f	message:chat.v1.DeleteMessageResponse	typeref:typename:string
+error_message	proto/chat/v1/chat.proto	/^  string error_message = 2;$/;"	f	message:chat.v1.UpdatePresenceResponse	typeref:typename:string
+error_message	proto/chat/v1/chat.proto	/^  string error_message = 3;$/;"	f	message:chat.v1.GetChannelResponse	typeref:typename:string
+error_message	proto/chat/v1/chat.proto	/^  string error_message = 3;$/;"	f	message:chat.v1.SendMessageResponse	typeref:typename:string
+error_message	proto/chat/v1/chat.proto	/^  string error_message = 3;$/;"	f	message:chat.v1.UpdateMessageResponse	typeref:typename:string
+event	proto/chat/v1/chat.proto	/^  MessageEvent event = 2;$/;"	f	message:chat.v1.JoinChannelResponse	typeref:typename:MessageEvent
+has_more	proto/chat/v1/chat.proto	/^  bool has_more = 2;$/;"	f	message:chat.v1.GetMessagesResponse	typeref:typename:bool
 id	proto/chat/v1/chat.proto	/^  string id = 1;$/;"	f	message:chat.v1.Channel	typeref:typename:string
 id	proto/chat/v1/chat.proto	/^  string id = 1;$/;"	f	message:chat.v1.Message	typeref:typename:string
 id	proto/chat/v1/chat.proto	/^  string id = 1;$/;"	f	message:chat.v1.User	typeref:typename:string
-label	proto/chat/v1/chat.proto	/^  string label = 2;$/;"	f	message:chat.v1.Channel	typeref:typename:string
-message	proto/chat/v1/chat.proto	/^  string message = 2;$/;"	f	message:chat.v1.Message	typeref:typename:string
-message_stream	proto/chat/v1/chat.proto	/^  Message message_stream = 1;$/;"	m	message:chat.v1.JoinChannelResponse
-ok	proto/chat/v1/chat.proto	/^  bool ok = 1;$/;"	f	message:chat.v1.SendMessageResponse	typeref:typename:bool
+is_deleted	proto/chat/v1/chat.proto	/^  bool is_deleted = 8;$/;"	f	message:chat.v1.Message	typeref:typename:bool
+last_active	proto/chat/v1/chat.proto	/^  google.protobuf.Timestamp last_active = 3;$/;"	f	message:chat.v1.UserPresence	typeref:typename:google.protobuf.Timestamp
+last_activity	proto/chat/v1/chat.proto	/^  google.protobuf.Timestamp last_activity = 4;$/;"	f	message:chat.v1.Channel	typeref:typename:google.protobuf.Timestamp
+limit	proto/chat/v1/chat.proto	/^  int32 limit = 2;$/;"	f	message:chat.v1.GetMessagesRequest	typeref:typename:int32
+members	proto/chat/v1/chat.proto	/^  repeated User members = 5;$/;"	f	message:chat.v1.Channel	typeref:typename:User
+message	proto/chat/v1/chat.proto	/^  Message message = 1;$/;"	m	message:chat.v1.SendMessageResponse
+message	proto/chat/v1/chat.proto	/^  Message message = 1;$/;"	m	message:chat.v1.UpdateMessageResponse
+message	proto/chat/v1/chat.proto	/^  Message message = 2;$/;"	m	message:chat.v1.MessageEvent
+message_id	proto/chat/v1/chat.proto	/^  string message_id = 1;$/;"	f	message:chat.v1.DeleteMessageRequest	typeref:typename:string
+message_id	proto/chat/v1/chat.proto	/^  string message_id = 1;$/;"	f	message:chat.v1.UpdateMessageRequest	typeref:typename:string
+messages	proto/chat/v1/chat.proto	/^  repeated Message messages = 1;$/;"	f	message:chat.v1.GetMessagesResponse	typeref:typename:Message
+metadata	proto/chat/v1/chat.proto	/^  map<string, string> metadata = 4;$/;"	f	message:chat.v1.SendMessageRequest	typeref:typename:map<string,string>
+metadata	proto/chat/v1/chat.proto	/^  map<string, string> metadata = 7;$/;"	f	message:chat.v1.Message	typeref:typename:map<string,string>
+name	proto/chat/v1/chat.proto	/^  string name = 2;$/;"	f	message:chat.v1.Channel	typeref:typename:string
+next_cursor	proto/chat/v1/chat.proto	/^  string next_cursor = 3;$/;"	f	message:chat.v1.GetMessagesResponse	typeref:typename:string
 sent_at	proto/chat/v1/chat.proto	/^  google.protobuf.Timestamp sent_at = 5;$/;"	f	message:chat.v1.Message	typeref:typename:google.protobuf.Timestamp
-sent_message	proto/chat/v1/chat.proto	/^  Message sent_message = 1;$/;"	m	message:chat.v1.SendMessageRequest
+status	proto/chat/v1/chat.proto	/^  string status = 2;  \/\/ "online", "away", "offline"$/;"	f	message:chat.v1.UserPresence	typeref:typename:string
+status	proto/chat/v1/chat.proto	/^  string status = 2;$/;"	f	message:chat.v1.UpdatePresenceRequest	typeref:typename:string
+success	proto/chat/v1/chat.proto	/^  bool success = 1;$/;"	f	message:chat.v1.DeleteMessageResponse	typeref:typename:bool
+success	proto/chat/v1/chat.proto	/^  bool success = 1;$/;"	f	message:chat.v1.UpdatePresenceResponse	typeref:typename:bool
+success	proto/chat/v1/chat.proto	/^  bool success = 2;$/;"	f	message:chat.v1.GetChannelResponse	typeref:typename:bool
+success	proto/chat/v1/chat.proto	/^  bool success = 2;$/;"	f	message:chat.v1.SendMessageResponse	typeref:typename:bool
+success	proto/chat/v1/chat.proto	/^  bool success = 2;$/;"	f	message:chat.v1.UpdateMessageResponse	typeref:typename:bool
+timestamp	proto/chat/v1/chat.proto	/^  google.protobuf.Timestamp timestamp = 4;$/;"	f	message:chat.v1.MessageEvent	typeref:typename:google.protobuf.Timestamp
+type	proto/chat/v1/chat.proto	/^  EventType type = 1;$/;"	f	message:chat.v1.MessageEvent	typeref:typename:EventType
+type	proto/chat/v1/chat.proto	/^  string type = 3;$/;"	f	message:chat.v1.Channel	typeref:typename:string
+updated_at	proto/chat/v1/chat.proto	/^  google.protobuf.Timestamp updated_at = 6;$/;"	f	message:chat.v1.Message	typeref:typename:google.protobuf.Timestamp
 user	proto/chat/v1/chat.proto	/^  User user = 2;$/;"	f	message:chat.v1.JoinChannelRequest	typeref:typename:User
+user	proto/chat/v1/chat.proto	/^  User user = 3;$/;"	f	message:chat.v1.DeleteMessageRequest	typeref:typename:User
+user	proto/chat/v1/chat.proto	/^  User user = 3;$/;"	f	message:chat.v1.MessageEvent	typeref:typename:User
+user	proto/chat/v1/chat.proto	/^  User user = 3;$/;"	f	message:chat.v1.SendMessageRequest	typeref:typename:User
+user	proto/chat/v1/chat.proto	/^  User user = 4;  \/\/ For authorization$/;"	f	message:chat.v1.UpdateMessageRequest	typeref:typename:User
 user	proto/chat/v1/chat.proto	/^  User user = 4;$/;"	f	message:chat.v1.Message	typeref:typename:User
+user_id	proto/chat/v1/chat.proto	/^  string user_id = 1;$/;"	f	message:chat.v1.UpdatePresenceRequest	typeref:typename:string
+user_id	proto/chat/v1/chat.proto	/^  string user_id = 1;$/;"	f	message:chat.v1.UserPresence	typeref:typename:string
 username	proto/chat/v1/chat.proto	/^  string username = 2;$/;"	f	message:chat.v1.User	typeref:typename:string
-users	proto/chat/v1/chat.proto	/^  repeated User users = 3;$/;"	f	message:chat.v1.Channel	typeref:typename:User

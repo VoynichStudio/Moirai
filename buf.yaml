@@ -2,7 +2,7 @@
 version: v2
 modules:
   - path: proto
-    name: buf.build/voynich-studios/thomas
+    name: buf.build/voynich-studios/moirai
 lint:
   use:
     - STANDARD

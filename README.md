@@ -16,8 +16,8 @@ This repository contains the protobuf definitions for the gRPC Chat Server and o
 ### Setup
 1. Clone the repository:
    ```sh
-   git clone https://github.com/your-username/thomas.git
-   cd thomas
+   git clone https://github.com/VoynichStudio/Moirai.git
+   cd Thomas
    ```
 2. Install dependencies:
    ```sh

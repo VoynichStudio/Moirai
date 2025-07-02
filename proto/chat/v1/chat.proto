@@ -1,49 +1,171 @@
 syntax = "proto3";
- 
+
 package chat.v1;
- 
+
 import "google/protobuf/timestamp.proto";
 
 option go_package = "gen/chat/v1;chatv1";
 
 service ChatService {
-  rpc JoinChannel (JoinChannelRequest) returns (stream JoinChannelResponse);
-  rpc SendMessage (SendMessageRequest) returns (SendMessageResponse);
+  // Stream messages from a channel
+  rpc JoinChannel(JoinChannelRequest) returns (stream JoinChannelResponse);
+  // Send a message to a channel
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+  // Get message history with pagination
+  rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+  // Update a message
+  rpc UpdateMessage(UpdateMessageRequest) returns (UpdateMessageResponse);
+  // Delete a message
+  rpc DeleteMessage(DeleteMessageRequest) returns (DeleteMessageResponse);
+  // Get channel information
+  rpc GetChannel(GetChannelRequest) returns (GetChannelResponse);
+  // Update user presence
+  rpc UpdatePresence(UpdatePresenceRequest) returns (UpdatePresenceResponse);
 }
- 
+
+// User represents a chat participant
 message User {
   string id = 1;
   string username = 2;
 }
 
+// Channel represents a chat room
 message Channel {
   string id = 1;
-  string label = 2;
-  repeated User users = 3;
+  string name = 2;
+  string type = 3;
+  google.protobuf.Timestamp last_activity = 4;
+  repeated User members = 5;
 }
 
-message JoinChannelRequest {
-  Channel channel_to_join = 1;
-  User user = 2;
-}
-
-message JoinChannelResponse {
-  Message message_stream = 1;
-}
-
-message SendMessageRequest {
-  Message sent_message = 1;
-}
-
+// Message represents a chat message
 message Message {
   string id = 1;
-  string message = 2;
+  string content = 2;  // Renamed from "message" for clarity
   string channel_id = 3;
   User user = 4;
   google.protobuf.Timestamp sent_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  map<string, string> metadata = 7;
+  bool is_deleted = 8;
 }
 
-message SendMessageResponse {
-  bool ok = 1;
-} 
+// MessageEvent represents a message event in the stream
+message MessageEvent {
+  enum EventType {
+    EVENT_TYPE_UNSPECIFIED = 0;
+    EVENT_TYPE_NEW_MESSAGE = 1;
+    EVENT_TYPE_UPDATE_MESSAGE = 2;
+    EVENT_TYPE_DELETE_MESSAGE = 3;
+    EVENT_TYPE_USER_JOINED = 4;
+    EVENT_TYPE_USER_LEFT = 5;
+    EVENT_TYPE_USER_TYPING = 6;
+  }
 
+  EventType type = 1;
+  Message message = 2;
+  User user = 3;
+  google.protobuf.Timestamp timestamp = 4;
+}
+
+// UserPresence represents a user's online status
+message UserPresence {
+  string user_id = 1;
+  string status = 2;  // "online", "away", "offline"
+  google.protobuf.Timestamp last_active = 3;
+  string client_info = 4;
+}
+
+// JoinChannelRequest is sent to join a channel
+message JoinChannelRequest {
+  string channel_id = 1;
+  User user = 2;
+}
+
+// JoinChannelResponse contains message information for joined channel
+message JoinChannelResponse {
+  string channel_id = 1;
+  MessageEvent event = 2;
+}
+
+// SendMessageRequest is sent to post a message
+message SendMessageRequest {
+  string channel_id = 1;
+  string content = 2;
+  User user = 3;
+  map<string, string> metadata = 4;
+}
+
+// SendMessageResponse contains the sent message details
+message SendMessageResponse {
+  Message message = 1;
+  bool success = 2;
+  string error_message = 3;
+}
+
+// GetMessagesRequest is sent to retrieve message history
+message GetMessagesRequest {
+  string channel_id = 1;
+  int32 limit = 2;
+  string before_id = 3;  // For pagination
+  string after_id = 4;   // For pagination
+}
+
+// GetMessagesResponse contains paginated messages
+message GetMessagesResponse {
+  repeated Message messages = 1;
+  bool has_more = 2;
+  string next_cursor = 3;
+}
+
+// UpdateMessageRequest is sent to edit a message
+message UpdateMessageRequest {
+  string message_id = 1;
+  string channel_id = 2;
+  string content = 3;
+  User user = 4;  // For authorization
+}
+
+// UpdateMessageResponse contains the updated message
+message UpdateMessageResponse {
+  Message message = 1;
+  bool success = 2;
+  string error_message = 3;
+}
+
+// DeleteMessageRequest is sent to remove a message
+message DeleteMessageRequest {
+  string message_id = 1;
+  string channel_id = 2;,
+  User user = 3;
+}
+
+// DeleteMessageResponse contains the result of the delete operation
+message DeleteMessageResponse {
+  bool success = 1;
+  string error_message = 2;
+}
+
+// GetChannelRequest is sent to get channel info
+message GetChannelRequest {
+  string channel_id = 1;
+}
+
+// GetChannelResponse contains the channel information
+message GetChannelResponse {
+  Channel channel = 1;
+  bool success = 2;
+  string error_message = 3;
+}
+
+// UpdatePresenceRequest is sent to update user status
+message UpdatePresenceRequest {
+  string user_id = 1;
+  string status = 2;
+  string client_info = 3;
+}
+// UpdatePresenceResponse contains the result of the presence update
+message UpdatePresenceResponse {
+  bool success = 1;
+  string error_message = 2;
+}
