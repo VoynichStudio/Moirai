@@ -123,6 +123,53 @@ message CombatResult {
   repeated EffectApplied effects = 8;
   TargetStatus target_status = 9;
   google.protobuf.Timestamp timestamp = 10;
+
+  // Resource system effects (T2.29)
+  repeated ResourceEffect resource_effects = 11; // Ki deviation, mana burnout, etc.
+}
+
+// ResourceEffect captures resource pool failures and side effects from combat actions
+// Different resource types have unique failure modes reflecting their nature
+message ResourceEffect {
+  ResourceType resource_type = 1;     // Which resource pool was affected
+  ResourceEffectType effect_type = 2; // Type of effect that occurred
+  float severity = 3;                 // Effect severity (0.0-1.0)
+  int32 duration_seconds = 4;         // How long the effect lasts
+  string description = 5;             // Human-readable effect description
+}
+
+// ResourceEffectType captures the various failure states from resource.proto
+enum ResourceEffectType {
+  RESOURCE_EFFECT_TYPE_UNSPECIFIED = 0;
+
+  // Ki-specific failures (Martial Artist)
+  RESOURCE_EFFECT_TYPE_KI_DEVIATION = 1;          // Meridian damage from improper cultivation
+  RESOURCE_EFFECT_TYPE_MERIDIAN_COLLAPSE = 2;    // Permanent meridian damage
+  RESOURCE_EFFECT_TYPE_CULTIVATION_REGRESSION = 3; // Lost cultivation progress
+
+  // Mana-specific failures (Mage)
+  RESOURCE_EFFECT_TYPE_MANA_BURNOUT = 4;         // Exhausted mana pool
+  RESOURCE_EFFECT_TYPE_SPELL_BACKLASH = 5;       // Spell rebound damage
+  RESOURCE_EFFECT_TYPE_ARCANE_CORRUPTION = 6;    // Mana purity degradation
+
+  // Breath-specific failures (Marksman)
+  RESOURCE_EFFECT_TYPE_BREATH_COLLAPSE = 7;      // Lost breath control
+  RESOURCE_EFFECT_TYPE_HYPERVENTILATION = 8;     // Panic-induced breathing failure
+  RESOURCE_EFFECT_TYPE_COMPOSURE_BREAK = 9;      // Mental calm shattered
+
+  // Focus-specific failures (Swordmaster)
+  RESOURCE_EFFECT_TYPE_POSTURE_BROKEN = 10;      // Stance collapsed
+  RESOURCE_EFFECT_TYPE_BLADE_DISCORD = 11;       // Lost weapon harmony
+  RESOURCE_EFFECT_TYPE_TECHNIQUE_DECAY = 12;     // Form degradation from overuse
+
+  // Bond-specific failures (Hunter/Beastmaster)
+  RESOURCE_EFFECT_TYPE_BOND_SHOCK = 13;          // Emotional backlash from beast death
+  RESOURCE_EFFECT_TYPE_BOND_SEVERANCE = 14;      // Beast connection lost
+  RESOURCE_EFFECT_TYPE_EMPATHY_OVERLOAD = 15;    // Too much shared pain
+
+  // Universal resource effects
+  RESOURCE_EFFECT_TYPE_STAMINA_EXHAUSTION = 16;  // Physical exhaustion
+  RESOURCE_EFFECT_TYPE_HEALTH_SACRIFICE = 17;    // HP spent for abilities (blood magic)
 }
 
 enum ResultType {
