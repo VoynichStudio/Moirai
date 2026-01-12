@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package stats.v1;
+
+option go_package = "gen/stats/v1;statsv1";
+
+// BiologicalStats represents the character's biological stat system
+// These stats are trained through gameplay and are affected by race, training, and adventuring level
+message BiologicalStats {
+  // Physical Stats
+  StatValue strength = 1;     // STR: Physical power, melee damage, carrying capacity
+  StatValue dexterity = 2;    // DEX: Fine motor control, ranged accuracy, crafting precision
+  StatValue endurance = 3;    // END: Physical stamina, training duration, injury resistance
+  StatValue agility = 4;      // AGI: Speed, dodge, reaction time
+  StatValue vitality = 5;     // VIT: Health pool, regeneration, disease resistance
+
+  // Mental Stats
+  StatValue willpower = 6;    // WIL: Mental fortitude, magic resistance, focus maintenance
+  StatValue perception = 7;   // PER: Awareness, detection, tracking
+  StatValue focus = 8;        // FOC: Concentration, spell accuracy, skill precision
+  StatValue attunement = 9;   // ATT: Magical affinity, mana pool, spell power
+  StatValue capacity = 10;    // CAP: Resource pools, buff slots, knowledge retention
+}
+
+// StatValue represents a single biological stat with training mechanics
+message StatValue {
+  float base = 1;             // Base value from race and initial roll (immutable)
+  float trained = 2;          // Gained through training sessions (累积的训练值)
+  float soft_cap = 3;         // Current soft cap based on adventuring level
+  float training_fatigue = 4; // Accumulated fatigue affecting gain rates (0.0-1.0)
+}
