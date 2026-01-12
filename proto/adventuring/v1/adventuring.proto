@@ -1,0 +1,157 @@
+syntax = "proto3";
+
+package adventuring.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "gen/adventuring/v1;adventuringv1";
+
+// AdventuringLevel represents a character's capacity to handle danger
+// Gained through lethal combat, near-death survival, high-risk exploration
+// Unlocks stat training ceilings (soft caps) and access to harsher training methods
+message AdventuringLevel {
+  int32 level = 1;                                    // Current adventuring level (1-50+)
+  int64 experience = 2;                               // Total experience points earned
+  int64 experience_to_next_level = 3;                 // XP required to reach next level
+
+  // Stat soft caps - level-dependent training ceilings
+  // Map of stat name to soft cap value (e.g., {"strength": 40.0, "dexterity": 45.0})
+  map<string, float> stat_soft_caps = 4;
+
+  // Unlocked training methods at this level
+  // e.g., ["basic_weightlifting", "combat_sparring", "forced_march"]
+  repeated string unlocked_methods = 5;
+
+  // Training tier unlocked (determines available methods)
+  TrainingTier training_tier = 6;
+
+  // Master acknowledgments earned (NPCs recognize your experience)
+  // e.g., ["blacksmith_guild", "adventurer_guild", "veteran_mercenary"]
+  repeated string master_acknowledgments = 7;
+
+  // Social perception level (affects NPC interactions)
+  SocialPerception social_perception = 8;
+
+  google.protobuf.Timestamp last_level_up = 9;       // Timestamp of most recent level-up
+}
+
+// ExperienceSource describes how adventuring XP is gained
+// Only high-risk, dangerous activities grant adventuring experience
+enum ExperienceSource {
+  EXPERIENCE_SOURCE_UNSPECIFIED = 0;
+
+  // Lethal combat encounters
+  EXPERIENCE_SOURCE_LETHAL_COMBAT = 1;
+
+  // Near-death survival experiences
+  EXPERIENCE_SOURCE_NEAR_DEATH_SURVIVAL = 2;
+
+  // High-risk exploration (uncharted zones, dungeons)
+  EXPERIENCE_SOURCE_HIGH_RISK_EXPLORATION = 3;
+
+  // Leading others through danger (party leadership)
+  EXPERIENCE_SOURCE_LEADERSHIP = 4;
+
+  // Participation in world-shaping events (sieges, disasters, rituals)
+  EXPERIENCE_SOURCE_WORLD_EVENT = 5;
+
+  // First-time zone discovery (dangerous areas)
+  EXPERIENCE_SOURCE_ZONE_DISCOVERY = 6;
+
+  // Boss kill participation
+  EXPERIENCE_SOURCE_BOSS_KILL = 7;
+
+  // Quest completion (only dangerous quests)
+  EXPERIENCE_SOURCE_DANGEROUS_QUEST = 8;
+}
+
+// TrainingTier represents the level of training methods available
+enum TrainingTier {
+  TRAINING_TIER_UNSPECIFIED = 0;
+
+  // Level 1-10: Basic Training (civilian methods, safe, slow)
+  TRAINING_TIER_BASIC = 1;
+
+  // Level 11-25: Adventurer Training (combat-tested methods, moderate risk)
+  TRAINING_TIER_ADVENTURER = 2;
+
+  // Level 26-50: Veteran Training (harsh methods, high risk, high reward)
+  TRAINING_TIER_VETERAN = 3;
+
+  // Level 51-75: Master Training (extreme methods, mastery required)
+  TRAINING_TIER_MASTER = 4;
+
+  // Level 76+: Legendary Training (transcendent methods, extreme danger)
+  TRAINING_TIER_LEGENDARY = 5;
+}
+
+// SocialPerception represents how NPCs perceive the character
+enum SocialPerception {
+  SOCIAL_PERCEPTION_UNSPECIFIED = 0;
+
+  // Level 1-5: Civilian (inexperienced, ignored by veterans)
+  SOCIAL_PERCEPTION_CIVILIAN = 1;
+
+  // Level 6-15: Novice Adventurer (recognized as active, not respected)
+  SOCIAL_PERCEPTION_NOVICE = 2;
+
+  // Level 16-30: Seasoned Adventurer (respected, trusted with dangerous tasks)
+  SOCIAL_PERCEPTION_SEASONED = 3;
+
+  // Level 31-50: Veteran (feared and respected, leadership expected)
+  SOCIAL_PERCEPTION_VETERAN = 4;
+
+  // Level 51+: Legend (NPCs defer to you, world reacts differently)
+  SOCIAL_PERCEPTION_LEGEND = 5;
+}
+
+// ExperienceGainEvent records a single XP gain
+message ExperienceGainEvent {
+  string event_id = 1;                                // Unique event ID
+  string character_id = 2;                            // Character who gained XP
+  ExperienceSource source = 3;                        // How XP was gained
+  int64 amount = 4;                                   // XP amount granted
+  string description = 5;                             // Human-readable description (e.g., "Killed Goblin Champion")
+  google.protobuf.Timestamp timestamp = 6;            // When XP was gained
+
+  // Context data (varies by source)
+  map<string, string> context = 7;                    // e.g., {"zone_id": "dungeon_3", "party_size": "5"}
+}
+
+// LevelUpEvent records a level-up occurrence
+message LevelUpEvent {
+  string character_id = 1;                            // Character who leveled up
+  int32 old_level = 2;                                // Previous level
+  int32 new_level = 3;                                // New level
+  map<string, float> new_soft_caps = 4;               // Updated stat soft caps
+  repeated string newly_unlocked_methods = 5;         // Training methods now available
+  TrainingTier new_training_tier = 6;                 // New training tier (if changed)
+  SocialPerception new_social_perception = 7;         // New social perception (if changed)
+  google.protobuf.Timestamp timestamp = 8;            // When level-up occurred
+}
+
+// TrainingMethodDefinition describes a training method unlocked by adventuring level
+message TrainingMethodDefinition {
+  string method_id = 1;                               // Unique identifier (e.g., "combat_sparring")
+  string display_name = 2;                            // Human-readable name (e.g., "Combat Sparring")
+  string description = 3;                             // What this method entails
+  int32 required_level = 4;                           // Minimum adventuring level to unlock
+  TrainingTier required_tier = 5;                     // Training tier requirement
+
+  // Efficiency and risk
+  float efficiency_multiplier = 6;                    // Training speed multiplier (1.0 = baseline)
+  float injury_chance_multiplier = 7;                 // Injury risk multiplier (1.0 = baseline)
+
+  // Stat targets
+  repeated string applicable_stats = 8;               // Which stats this method can train
+
+  // Requirements
+  repeated string required_equipment = 9;             // Equipment needed (e.g., ["training_weights"])
+  repeated string required_locations = 10;            // Location requirements (e.g., ["training_grounds", "wilderness"])
+}
+
+// SoftCapTable defines stat soft caps for each adventuring level
+message SoftCapTable {
+  int32 level = 1;                                    // Adventuring level
+  map<string, float> soft_caps = 2;                   // Stat name to soft cap value
+}
