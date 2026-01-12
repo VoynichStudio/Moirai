@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package world.v1;
+
+option go_package = "github.com/VoynichStudio/moirai/gen/world/v1;worldv1";
+
+// Placeholder for future World Service definitions
+// This file will be populated when T7 (Atlas - World Service) is implemented
