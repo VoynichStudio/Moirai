@@ -1,0 +1,388 @@
+syntax = "proto3";
+
+package combat.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "gen/combat/v1;combatv1";
+
+service CombatService {
+  // Combat Actions
+  rpc Attack(AttackRequest) returns (AttackResponse);
+  rpc UseSkill(UseSkillRequest) returns (UseSkillResponse);
+  rpc Heal(HealRequest) returns (HealResponse);
+  rpc UseItem(UseItemRequest) returns (UseItemResponse);
+
+  // Combat State
+  rpc EnterCombat(EnterCombatRequest) returns (EnterCombatResponse);
+  rpc LeaveCombat(LeaveCombatRequest) returns (LeaveCombatResponse);
+  rpc GetCombatState(GetCombatStateRequest) returns (GetCombatStateResponse);
+
+  // Effects Management
+  rpc ApplyEffect(ApplyEffectRequest) returns (ApplyEffectResponse);
+  rpc RemoveEffect(RemoveEffectRequest) returns (RemoveEffectResponse);
+  rpc GetActiveEffects(GetActiveEffectsRequest) returns (GetActiveEffectsResponse);
+
+  // Loot
+  rpc GenerateLoot(GenerateLootRequest) returns (GenerateLootResponse);
+  rpc RollForLoot(RollForLootRequest) returns (RollForLootResponse);
+  rpc DistributeLoot(DistributeLootRequest) returns (DistributeLootResponse);
+
+  // Combat Streaming (for spectating/analysis)
+  rpc SubscribeToCombat(SubscribeToCombatRequest) returns (stream SubscribeToCombatResponse);
+}
+
+// ============================================================================
+// Combat Actions
+// ============================================================================
+
+message AttackRequest {
+  string attacker_id = 1;
+  string target_id = 2;
+  AttackType attack_type = 3;
+}
+
+enum AttackType {
+  ATTACK_TYPE_UNSPECIFIED = 0;
+  ATTACK_TYPE_MELEE = 1;
+  ATTACK_TYPE_RANGED = 2;
+}
+
+message AttackResponse {
+  bool success = 1;
+  CombatResult result = 2;
+  Error error = 3;
+}
+
+message UseSkillRequest {
+  string caster_id = 1;
+  string target_id = 2; // Can be self or empty for ground-targeted
+  string skill_id = 3;
+  Position target_position = 4; // For ground-targeted skills
+
+  // Resource system integration (T2.28)
+  ResourceType resource_type = 5; // Which resource pool to consume
+  float cost = 6;                 // Amount of resource required
+}
+
+enum ResourceType {
+  RESOURCE_TYPE_UNSPECIFIED = 0;
+  RESOURCE_TYPE_KI = 1;          // Martial Artist
+  RESOURCE_TYPE_MANA = 2;        // Mage
+  RESOURCE_TYPE_BREATH = 3;      // Marksman
+  RESOURCE_TYPE_FOCUS = 4;       // Swordmaster
+  RESOURCE_TYPE_BOND_ENERGY = 5; // Hunter/Beastmaster
+  RESOURCE_TYPE_STAMINA = 6;     // Universal physical resource
+  RESOURCE_TYPE_HEALTH = 7;      // HP pool (for blood magic, etc.)
+}
+
+message UseSkillResponse {
+  bool success = 1;
+  CombatResult result = 2;
+  float cooldown_remaining = 3; // Seconds
+  Error error = 4;
+}
+
+message HealRequest {
+  string healer_id = 1;
+  string target_id = 2;
+  string skill_id = 3; // Optional healing skill
+}
+
+message HealResponse {
+  bool success = 1;
+  int32 amount_healed = 2;
+  bool is_critical = 3;
+  Error error = 4;
+}
+
+message UseItemRequest {
+  string character_id = 1;
+  string item_id = 2; // Consumable item (potion, buff, etc.)
+  string target_id = 3; // Optional target
+}
+
+message UseItemResponse {
+  bool success = 1;
+  CombatResult result = 2;
+  Error error = 3;
+}
+
+// ============================================================================
+// Combat Results
+// ============================================================================
+
+message CombatResult {
+  string event_id = 1;
+  ResultType type = 2;
+  int32 damage_dealt = 3;
+  int32 healing_done = 4;
+  bool is_critical = 5;
+  bool is_blocked = 6;
+  bool is_dodged = 7;
+  repeated EffectApplied effects = 8;
+  TargetStatus target_status = 9;
+  google.protobuf.Timestamp timestamp = 10;
+}
+
+enum ResultType {
+  RESULT_TYPE_UNSPECIFIED = 0;
+  RESULT_TYPE_HIT = 1;
+  RESULT_TYPE_CRITICAL = 2;
+  RESULT_TYPE_MISS = 3;
+  RESULT_TYPE_BLOCKED = 4;
+  RESULT_TYPE_DODGED = 5;
+  RESULT_TYPE_IMMUNE = 6;
+}
+
+message EffectApplied {
+  string effect_id = 1;
+  string effect_name = 2;
+  EffectType type = 3;
+  int32 duration_seconds = 4;
+  int32 stacks = 5;
+}
+
+enum EffectType {
+  EFFECT_TYPE_UNSPECIFIED = 0;
+  EFFECT_TYPE_BUFF = 1;
+  EFFECT_TYPE_DEBUFF = 2;
+  EFFECT_TYPE_DOT = 3;
+  EFFECT_TYPE_HOT = 4;
+  EFFECT_TYPE_STUN = 5;
+  EFFECT_TYPE_ROOT = 6;
+}
+
+message TargetStatus {
+  int32 current_health = 1;
+  int32 max_health = 2;
+  bool is_dead = 3;
+}
+
+// ============================================================================
+// Combat State
+// ============================================================================
+
+message EnterCombatRequest {
+  string character_id = 1;
+  string opponent_id = 2;
+  CombatType combat_type = 3;
+}
+
+enum CombatType {
+  COMBAT_TYPE_UNSPECIFIED = 0;
+  COMBAT_TYPE_PVE = 1;
+  COMBAT_TYPE_PVP = 2;
+  COMBAT_TYPE_DUEL = 3;
+}
+
+message EnterCombatResponse {
+  string combat_session_id = 1;
+  bool success = 2;
+  Error error = 3;
+}
+
+message LeaveCombatRequest {
+  string character_id = 1;
+}
+
+message LeaveCombatResponse {
+  bool success = 1;
+  CombatSummary summary = 2;
+  Error error = 3;
+}
+
+message GetCombatStateRequest {
+  string character_id = 1;
+}
+
+message GetCombatStateResponse {
+  CombatState state = 1;
+  Error error = 2;
+}
+
+message CombatState {
+  string combat_session_id = 1;
+  bool in_combat = 2;
+  repeated string opponents = 3;
+  CombatType combat_type = 4;
+  google.protobuf.Timestamp combat_started_at = 5;
+}
+
+message CombatSummary {
+  int32 total_damage_dealt = 1;
+  int32 total_damage_taken = 2;
+  int32 total_healing_done = 3;
+  int32 total_healing_received = 4;
+  int32 kills = 5;
+  int32 deaths = 6;
+  int32 duration_seconds = 7;
+}
+
+// ============================================================================
+// Effects Management
+// ============================================================================
+
+message ApplyEffectRequest {
+  string character_id = 1;
+  EffectApplied effect = 2;
+}
+
+message ApplyEffectResponse {
+  bool success = 1;
+  Error error = 2;
+}
+
+message RemoveEffectRequest {
+  string character_id = 1;
+  string effect_id = 2;
+}
+
+message RemoveEffectResponse {
+  bool success = 1;
+  Error error = 2;
+}
+
+message GetActiveEffectsRequest {
+  string character_id = 1;
+}
+
+message GetActiveEffectsResponse {
+  repeated ActiveEffect effects = 1;
+  Error error = 2;
+}
+
+message ActiveEffect {
+  EffectApplied effect = 1;
+  int32 remaining_seconds = 2;
+  google.protobuf.Timestamp applied_at = 3;
+}
+
+// ============================================================================
+// Loot Management
+// ============================================================================
+
+message GenerateLootRequest {
+  string enemy_id = 1;
+  string killer_id = 2;
+  int32 enemy_level = 3;
+}
+
+message GenerateLootResponse {
+  LootTable loot = 1;
+  Error error = 2;
+}
+
+message RollForLootRequest {
+  string loot_id = 1;
+  string character_id = 2;
+}
+
+message RollForLootResponse {
+  bool success = 1;
+  int32 roll_value = 2;
+  bool won = 3;
+  Error error = 4;
+}
+
+message DistributeLootRequest {
+  string loot_id = 1;
+  repeated LootAssignment assignments = 2;
+}
+
+message DistributeLootResponse {
+  bool success = 1;
+  Error error = 2;
+}
+
+message LootTable {
+  string loot_id = 1;
+  repeated LootItem items = 2;
+  int32 gold_amount = 3;
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+message LootItem {
+  string item_id = 1;
+  string item_name = 2;
+  int32 quantity = 3;
+  ItemRarity rarity = 4;
+}
+
+enum ItemRarity {
+  ITEM_RARITY_UNSPECIFIED = 0;
+  ITEM_RARITY_COMMON = 1;
+  ITEM_RARITY_UNCOMMON = 2;
+  ITEM_RARITY_RARE = 3;
+  ITEM_RARITY_EPIC = 4;
+  ITEM_RARITY_LEGENDARY = 5;
+}
+
+message LootAssignment {
+  string character_id = 1;
+  repeated string item_ids = 2;
+  int32 gold_amount = 3;
+}
+
+// ============================================================================
+// Combat Streaming
+// ============================================================================
+
+message SubscribeToCombatRequest {
+  string combat_session_id = 1;
+  string subscriber_id = 2; // Character or spectator ID
+}
+
+message SubscribeToCombatResponse {
+  string combat_session_id = 1;
+  CombatEvent event = 2;
+  google.protobuf.Timestamp timestamp = 3;
+}
+
+message CombatEvent {
+  string event_id = 1;
+  CombatEventType type = 2;
+  string actor_id = 3;
+  string target_id = 4;
+  CombatResult result = 5;
+}
+
+enum CombatEventType {
+  COMBAT_EVENT_TYPE_UNSPECIFIED = 0;
+  COMBAT_EVENT_TYPE_ATTACK = 1;
+  COMBAT_EVENT_TYPE_SKILL = 2;
+  COMBAT_EVENT_TYPE_HEAL = 3;
+  COMBAT_EVENT_TYPE_EFFECT_APPLIED = 4;
+  COMBAT_EVENT_TYPE_EFFECT_REMOVED = 5;
+  COMBAT_EVENT_TYPE_DEATH = 6;
+}
+
+// ============================================================================
+// Common Types
+// ============================================================================
+
+// Position in 3D space
+message Position {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+  float rotation = 4; // Yaw in radians
+}
+
+// Error response
+message Error {
+  ErrorCode code = 1;
+  string message = 2;
+  map<string, string> details = 3;
+}
+
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+  ERROR_CODE_NOT_FOUND = 1;
+  ERROR_CODE_UNAUTHORIZED = 2;
+  ERROR_CODE_INVALID_INPUT = 3;
+  ERROR_CODE_INTERNAL_ERROR = 4;
+  ERROR_CODE_RATE_LIMITED = 5;
+  ERROR_CODE_CONFLICT = 6;
+  ERROR_CODE_INSUFFICIENT_RESOURCES = 7; // Not enough ki/mana/focus/etc.
+}
