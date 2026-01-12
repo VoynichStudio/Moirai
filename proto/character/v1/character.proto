@@ -1,0 +1,231 @@
+syntax = "proto3";
+
+package character.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/field_mask.proto";
+import "stats/v1/stats.proto";
+import "adventuring/v1/adventuring.proto";
+
+option go_package = "gen/character/v1;characterv1";
+
+// Character represents a playable character in the game
+// Combines user identity, race selection, biological stats, and adventuring progression
+message Character {
+  string id = 1;                                      // Character UUID
+  string user_id = 2;                                 // Foreign key to User (Yama service)
+  string name = 3;                                    // Character display name
+
+  // Race system - determines growth curves and biological traits
+  string race_id = 4;                                 // Foreign key to RaceDefinition (e.g., "human", "elf", "dwarf")
+
+  // Biological stat system - trained through gameplay
+  stats.v1.BiologicalStats biological_stats = 5;
+
+  // Adventuring level - capacity to handle danger
+  adventuring.v1.AdventuringLevel adventuring_level = 6;
+
+  // Character metadata
+  CharacterClass class = 7;                           // Primary class (Warrior, Mage, Ranger, etc.)
+  int32 character_level = 8;                          // Character level (1-100)
+
+  // Location and zone
+  string current_zone_id = 9;                         // Current zone/region
+  Position position = 10;                             // 3D position in world
+
+  // Status and state
+  CharacterStatus status = 11;                        // Online, offline, in_combat, etc.
+  bool is_alive = 12;                                 // Death state
+
+  // Timestamps
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp updated_at = 14;
+  google.protobuf.Timestamp last_login = 15;
+}
+
+// CharacterClass enum for primary class selection
+enum CharacterClass {
+  CHARACTER_CLASS_UNSPECIFIED = 0;
+  CHARACTER_CLASS_WARRIOR = 1;              // Melee combatant
+  CHARACTER_CLASS_MAGE = 2;                 // Spellcaster
+  CHARACTER_CLASS_RANGER = 3;               // Ranged combatant
+  CHARACTER_CLASS_ROGUE = 4;                // Stealth specialist
+  CHARACTER_CLASS_MARTIAL_ARTIST = 5;       // Ki cultivator
+  CHARACTER_CLASS_SWORDMASTER = 6;          // Blade specialist
+  CHARACTER_CLASS_MARKSMAN = 7;             // Breath control specialist
+  CHARACTER_CLASS_HUNTER = 8;               // Beast bonded
+}
+
+// CharacterStatus enum for character state
+enum CharacterStatus {
+  CHARACTER_STATUS_UNSPECIFIED = 0;
+  CHARACTER_STATUS_ONLINE = 1;
+  CHARACTER_STATUS_OFFLINE = 2;
+  CHARACTER_STATUS_IN_COMBAT = 3;
+  CHARACTER_STATUS_TRAINING = 4;
+  CHARACTER_STATUS_RESTING = 5;
+  CHARACTER_STATUS_DEAD = 6;
+}
+
+// Position represents a character's 3D position in the world
+message Position {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+  float rotation = 4;                       // Yaw rotation in degrees
+}
+
+// CharacterService provides character management operations
+service CharacterService {
+  // Core CRUD operations
+  rpc GetCharacter(GetCharacterRequest) returns (GetCharacterResponse);
+  rpc ListCharacters(ListCharactersRequest) returns (ListCharactersResponse);
+  rpc CreateCharacter(CreateCharacterRequest) returns (CreateCharacterResponse);
+  rpc UpdateCharacter(UpdateCharacterRequest) returns (UpdateCharacterResponse);
+  rpc DeleteCharacter(DeleteCharacterRequest) returns (DeleteCharacterResponse);
+
+  // Biological stats operations
+  rpc GetBiologicalStats(GetBiologicalStatsRequest) returns (GetBiologicalStatsResponse);
+  rpc UpdateBiologicalStats(UpdateBiologicalStatsRequest) returns (UpdateBiologicalStatsResponse);
+
+  // Adventuring level operations
+  rpc GetAdventuringLevel(GetAdventuringLevelRequest) returns (GetAdventuringLevelResponse);
+  rpc GainExperience(GainExperienceRequest) returns (GainExperienceResponse);
+
+  // Position and zone operations
+  rpc UpdatePosition(UpdatePositionRequest) returns (UpdatePositionResponse);
+  rpc UpdateZone(UpdateZoneRequest) returns (UpdateZoneResponse);
+
+  // Status operations
+  rpc UpdateStatus(UpdateStatusRequest) returns (UpdateStatusResponse);
+}
+
+// GetCharacter request/response
+message GetCharacterRequest {
+  string id = 1;
+  google.protobuf.FieldMask field_mask = 2;
+}
+
+message GetCharacterResponse {
+  Character character = 1;
+}
+
+// ListCharacters request/response
+message ListCharactersRequest {
+  string user_id = 1;                       // Filter by user
+  int32 page_size = 2;
+  string page_token = 3;
+  google.protobuf.FieldMask field_mask = 4;
+}
+
+message ListCharactersResponse {
+  repeated Character characters = 1;
+  string next_page_token = 2;
+  int32 total_count = 3;
+}
+
+// CreateCharacter request/response
+message CreateCharacterRequest {
+  string user_id = 1;
+  string name = 2;
+  string race_id = 3;                       // Must be valid race (human, elf, dwarf, orc, troll)
+  CharacterClass class = 4;
+  string starting_zone_id = 5;
+}
+
+message CreateCharacterResponse {
+  Character character = 1;
+}
+
+// UpdateCharacter request/response
+message UpdateCharacterRequest {
+  string id = 1;
+  Character character = 2;
+  google.protobuf.FieldMask update_mask = 3;
+}
+
+message UpdateCharacterResponse {
+  Character character = 1;
+}
+
+// DeleteCharacter request/response
+message DeleteCharacterRequest {
+  string id = 1;
+  bool hard_delete = 2;                     // Soft vs hard delete
+}
+
+message DeleteCharacterResponse {
+  bool success = 1;
+}
+
+// GetBiologicalStats request/response
+message GetBiologicalStatsRequest {
+  string character_id = 1;
+}
+
+message GetBiologicalStatsResponse {
+  stats.v1.BiologicalStats biological_stats = 1;
+}
+
+// UpdateBiologicalStats request/response
+message UpdateBiologicalStatsRequest {
+  string character_id = 1;
+  stats.v1.BiologicalStats biological_stats = 2;
+}
+
+message UpdateBiologicalStatsResponse {
+  stats.v1.BiologicalStats biological_stats = 1;
+}
+
+// GetAdventuringLevel request/response
+message GetAdventuringLevelRequest {
+  string character_id = 1;
+}
+
+message GetAdventuringLevelResponse {
+  adventuring.v1.AdventuringLevel adventuring_level = 1;
+}
+
+// GainExperience request/response
+message GainExperienceRequest {
+  string character_id = 1;
+  int64 experience_amount = 2;
+  adventuring.v1.ExperienceSource source = 3;
+  string context = 4;                       // Additional context (e.g., "killed_boss_troll")
+}
+
+message GainExperienceResponse {
+  adventuring.v1.AdventuringLevel adventuring_level = 1;
+  bool leveled_up = 2;
+  int32 new_level = 3;
+}
+
+// UpdatePosition request/response
+message UpdatePositionRequest {
+  string character_id = 1;
+  Position position = 2;
+}
+
+message UpdatePositionResponse {
+  Position position = 1;
+}
+
+// UpdateZone request/response
+message UpdateZoneRequest {
+  string character_id = 1;
+  string zone_id = 2;
+}
+
+message UpdateZoneResponse {
+  string zone_id = 1;
+}
+
+// UpdateStatus request/response
+message UpdateStatusRequest {
+  string character_id = 1;
+  CharacterStatus status = 2;
+}
+
+message UpdateStatusResponse {
+  CharacterStatus status = 1;
+}
