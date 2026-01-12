@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package race.v1;
+
+option go_package = "gen/race/v1;racev1";
+
+// RaceDefinition defines a playable race with growth curves, biological traits, and cultural access
+// Races are evolutionary constraints that define how characters grow, not just stat bonuses
+message RaceDefinition {
+  string race_id = 1;                           // Unique identifier (e.g., "human", "elf", "dwarf")
+  string display_name = 2;                      // Human-readable name (e.g., "Human", "Aelari Elf")
+  string description = 3;                       // Lore and flavor text
+  string philosophy = 4;                        // Design philosophy (e.g., "Adaptable generalists")
+
+  // Growth Acceleration Curves - which stats train faster/slower
+  // Map of stat name to training speed multiplier
+  // 1.0 = baseline, 1.2 = +20% faster, 0.8 = -20% slower
+  map<string, float> stat_training_speed = 5;   // e.g., {"strength": 1.4, "dexterity": 0.8}
+
+  // Biological Traits
+  float injury_tolerance = 6;                   // Multiplier for injury chance (1.0 = baseline, 2.0 = twice as resistant)
+  float recovery_speed = 7;                     // Multiplier for injury healing (1.0 = baseline, 2.5 = 2.5x faster)
+  int32 base_lifespan_years = 8;                // Average lifespan in years (affects aging mechanics)
+
+  // Peak Performance Modifiers
+  // Map of stat name to peak ceiling multiplier
+  // 1.0 = baseline, 0.9 = -10% peak ceiling
+  map<string, float> stat_peak_ceiling = 9;     // e.g., {"dexterity": 0.9} = -10% max DEX
+
+  // Cultural Access and Restrictions
+  repeated string restricted_schools = 10;      // School IDs this race cannot join
+  repeated string favored_schools = 11;         // School IDs that prefer this race
+  repeated string restricted_doctrines = 12;    // Doctrine IDs that are difficult/impossible
+  repeated string natural_doctrines = 13;       // Doctrine IDs with racial affinity
+
+  // Starting Reputation Biases
+  map<string, int32> reputation_biases = 14;    // e.g., {"violence": 15, "loyalty": 0}
+
+  // Dietary and Environmental Requirements
+  string diet_type = 15;                        // e.g., "omnivore", "carnivore", "herbivore+minerals"
+  repeated string environmental_adaptations = 16; // e.g., ["heat_resistant", "cold_vulnerable"]
+
+  // Doctrine-Specific Interactions
+  // Describes how this race interacts with specific doctrines (e.g., demonic paths, ki cultivation)
+  map<string, string> doctrine_variations = 17; // e.g., {"demonic_cultivation": "Burn lifespan for power"}
+
+  // Biological Constraints
+  repeated string biological_constraints = 18;  // e.g., ["aerial_techniques_impossible", "regeneration_prevents_conditioning"]
+
+  // Passive Traits
+  repeated string passive_traits = 19;          // e.g., ["mana_regeneration", "heat_resistance"]
+
+  // Visual and Physical Characteristics
+  string physical_description = 20;             // Physical appearance traits
+  float base_height_meters = 21;                // Average height in meters
+  float base_weight_kg = 22;                    // Average weight in kilograms
+}
+
+// RaceGrowthModifiers encapsulates all race-specific modifiers for a character
+// Used for runtime calculations during training and stat updates
+message RaceGrowthModifiers {
+  string race_id = 1;                           // Reference to RaceDefinition
+  map<string, float> current_training_speeds = 2; // Current effective training speeds (includes race modifiers)
+  map<string, float> current_peak_ceilings = 3;   // Current effective peak ceilings
+  float effective_injury_tolerance = 4;         // Current injury resistance
+  float effective_recovery_speed = 5;           // Current healing rate
+}
+
+// ListRacesRequest requests all available playable races
+message ListRacesRequest {
+  // Empty - returns all races
+}
+
+// ListRacesResponse returns all available race definitions
+message ListRacesResponse {
+  repeated RaceDefinition races = 1;
+}
+
+// GetRaceRequest requests a specific race by ID
+message GetRaceRequest {
+  string race_id = 1;
+}
+
+// GetRaceResponse returns a single race definition
+message GetRaceResponse {
+  RaceDefinition race = 1;
+}
+
+// RaceService provides race definition and metadata
+service RaceService {
+  // ListRaces returns all available playable races
+  rpc ListRaces(ListRacesRequest) returns (ListRacesResponse);
+
+  // GetRace returns a specific race by ID
+  rpc GetRace(GetRaceRequest) returns (GetRaceResponse);
+}
