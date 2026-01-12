@@ -1,0 +1,138 @@
+syntax = "proto3";
+
+package resources.v1;
+
+option go_package = "gen/resources/v1;resourcesv1";
+
+// ResourcePools contains all class-specific resource systems
+// Each class uses different resources for their abilities
+message ResourcePools {
+  // Martial Artist resources
+  KiPool ki_pool = 1;
+
+  // Mage resources (Arcane, Elemental, Dark)
+  ManaPool mana_pool = 2;
+
+  // Marksman resources
+  BreathPool breath_pool = 3;
+
+  // Swordmaster resources
+  FocusPool focus_pool = 4;
+
+  // Hunter/Beastmaster resources
+  BondEnergyPool bond_energy_pool = 5;
+
+  // Universal resources
+  float stamina = 6;           // Physical exertion (all physical classes)
+  float stamina_max = 7;
+  float health = 8;            // HP pool
+  float health_max = 9;
+}
+
+// KiPool represents internal energy cultivation for Martial Artists
+// Ki is generated through breath control and circulation
+message KiPool {
+  float current = 1;           // Current ki energy
+  float maximum = 2;           // Max ki capacity (scales with WIL + CAP)
+
+  // Ki quality metrics
+  float circulation_quality = 3;  // How efficiently ki flows through meridians (0.0-1.0)
+  float stability = 4;            // Resistance to ki deviation (0.0-1.0)
+
+  // Cultivation system
+  repeated string meridians = 5;  // Unlocked meridian pathways
+  string cultivation_stage = 6;   // E.g., "Foundation", "Core Formation", "Golden Core"
+
+  // Failure states
+  bool meridian_collapsed = 7;    // Permanent damage from overuse
+  float deviation_risk = 8;       // Current risk of ki deviation (0.0-1.0)
+}
+
+// ManaPool represents structured magical energy for Mages
+// Mana is drawn from internal capacity and environmental sources
+message ManaPool {
+  float current = 1;           // Current mana energy
+  float maximum = 2;           // Max mana capacity (scales with CAP + ATT)
+
+  // Mana quality metrics
+  float purity = 3;            // Mana purity affects spell efficiency (0.0-1.0)
+  float regeneration_rate = 4; // Per-second regen rate
+
+  // Spell system
+  repeated string active_buffs = 5;     // Currently maintained spells
+  int32 spell_slots_used = 6;           // Mental load from active spells
+  int32 spell_slots_max = 7;            // Max concurrent spells (scales with FOC)
+
+  // Failure states
+  bool overloaded = 8;         // Mana burnout from overuse
+  float backlash_risk = 9;     // Current risk of spell backlash (0.0-1.0)
+}
+
+// BreathPool represents controlled respiration for Marksmen
+// Breath control provides stability and precision
+message BreathPool {
+  float current = 1;           // Current breath control (0.0-1.0)
+  float maximum = 2;           // Always 1.0 (breath is binary)
+
+  // Breath quality metrics
+  float steadiness = 3;        // How stable the breath is (0.0-1.0)
+  float composure = 4;         // Mental calm under pressure (0.0-1.0)
+
+  // Stance system
+  string current_stance = 5;   // E.g., "Anchored", "Mobile", "Overwatch"
+  bool is_braced = 6;          // Whether currently braced for damage reduction
+
+  // Failure states
+  bool breath_collapsed = 7;   // Panic or sprint broke breathing
+  float recovery_time = 8;     // Seconds until breath recovers
+}
+
+// FocusPool represents mental discipline and blade harmony for Swordmasters
+// Focus enables precision techniques and posture stability
+message FocusPool {
+  float current = 1;           // Current focus/edge discipline
+  float maximum = 2;           // Max focus (scales with FOC + WIL)
+
+  // Focus quality metrics
+  float blade_harmony = 3;     // Connection to weapon (0.0-1.0)
+  float posture_integrity = 4; // Stance stability (0.0-1.0)
+
+  // Technique system
+  string active_form = 5;      // Current sword form
+  int32 guard_strength = 6;    // Damage reduction from guard
+
+  // Failure states
+  bool posture_broken = 7;     // Stance collapsed (instant vulnerability)
+  float technique_decay = 8;   // Accumulated errors from overuse (0.0-1.0)
+}
+
+// BondEnergyPool represents beast connection energy for Hunters/Beastmasters
+// Bond energy is per-beast and requires maintenance
+message BondEnergyPool {
+  repeated BeastBond active_bonds = 1;  // All active beast connections
+  int32 bond_slots_used = 2;            // Current number of bonded beasts
+  int32 bond_slots_max = 3;             // Max concurrent bonds (scales with WIL + CAP)
+
+  // Bond quality metrics
+  float overall_bond_strength = 4;      // Average bond strength (0.0-1.0)
+  float empathy = 5;                    // Connection to beasts (0.0-1.0)
+
+  // Failure states
+  bool bond_shock = 6;         // Emotional backlash from beast death
+  float shock_recovery_time = 7; // Time until shock recovers (seconds)
+}
+
+// BeastBond represents a single beast connection
+message BeastBond {
+  string beast_id = 1;         // UUID of bonded beast
+  string beast_name = 2;       // Beast's name
+  string beast_tier = 3;       // E.g., "Familiar", "Companion", "War Beast"
+
+  float loyalty = 4;           // Beast's loyalty to hunter (0.0-1.0)
+  float bond_strength = 5;     // Connection strength (affects combat efficiency)
+
+  // Beast state
+  int32 beast_level = 6;       // Beast's individual level
+  float health_percent = 7;    // Beast's current HP percentage
+  bool is_traumatized = 8;     // Beast has PTSD from near-death
+}
